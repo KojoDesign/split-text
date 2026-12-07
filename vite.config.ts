@@ -14,13 +14,21 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  pack: {
-    entry: ["src/index.ts"],
-    format: ["esm", "cjs", "iife"],
-    dts: true,
-    outputOptions: {
-      name: "SplitText",
+  pack: [
+    {
+      entry: ["src/index.ts"],
+      format: ["esm", "cjs"],
+      dts: true,
+      fixedExtension: false,
     },
-    fixedExtension: false,
-  },
+    {
+      entry: ["src/index.ts"],
+      format: ["iife"],
+      outputOptions: {
+        name: "SplitText",
+        globals: { motion: "Motion" },
+      },
+      fixedExtension: false,
+    },
+  ],
 });

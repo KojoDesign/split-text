@@ -1,16 +1,4 @@
-export type ElementOrSelector = Element | Element[] | NodeListOf<Element> | string;
-
-export interface WithQuerySelectorAll {
-  querySelectorAll: Element["querySelectorAll"];
-}
-
-export interface AnimationScope<T extends WithQuerySelectorAll = WithQuerySelectorAll> {
-  readonly current: T;
-}
-
-export interface SelectorCache {
-  [key: string]: NodeListOf<Element>;
-}
+import type { AnimationPlaybackControls } from "motion";
 
 export interface ClassNames {
   word?: string;
@@ -29,11 +17,6 @@ export interface SplitResult {
   lines: HTMLElement[];
 }
 
-export type SplitCleanup =
-  | void
-  | (() => void)
-  | { stop(): void }
-  | { kill(): void }
-  | { cancel(): void };
+export type SplitCleanup = void | (() => void) | AnimationPlaybackControls;
 
 export type OnSplit = (result: SplitResult) => SplitCleanup;
