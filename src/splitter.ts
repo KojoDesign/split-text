@@ -13,6 +13,8 @@ export function splitter(
   const lineClass = classNames.line ?? "split-line";
   const charClass = classNames.char ?? "split-char";
 
+  const originalNodes = Array.from(element.childNodes);
+  const originalAriaLabel = element.getAttribute("aria-label");
   const text = element?.textContent || "";
 
   element.setAttribute("aria-label", text);
@@ -127,5 +129,11 @@ export function splitter(
   element.textContent = "";
   element.appendChild(finalFragment);
 
-  return splitElements;
+  const revert = () => {
+    element.replaceChildren(...originalNodes);
+    if (originalAriaLabel === null) element.removeAttribute("aria-label");
+    else element.setAttribute("aria-label", originalAriaLabel);
+  };
+
+  return { ...splitElements, revert };
 }
