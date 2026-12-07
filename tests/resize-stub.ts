@@ -12,5 +12,7 @@ globalThis.ResizeObserver = class {
 
 export function fireResize(target: Element, inlineSize: number) {
   const entry = { target, borderBoxSize: [{ inlineSize, blockSize: 0 }] };
-  for (const cb of callbacks) cb([entry as unknown as ResizeObserverEntry], null!);
+  for (const cb of callbacks) {
+    cb([entry as unknown as ResizeObserverEntry], null!);
+  }
 }

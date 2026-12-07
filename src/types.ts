@@ -19,4 +19,6 @@ export interface SplitResult {
 
 export type SplitCleanup = void | (() => void) | AnimationPlaybackControls;
 
+export type SplitHandle = SplitResult & { revert(): void };
+
 export type OnSplit = (result: SplitResult) => SplitCleanup;

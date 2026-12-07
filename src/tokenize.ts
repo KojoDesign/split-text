@@ -17,6 +17,7 @@ export function splitWords(text: string): string[] {
     }
 
     const start = words.length;
+
     let pending = "";
 
     for (const { segment, isWordLike } of wordSegmenter.segment(chunk)) {
@@ -30,14 +31,18 @@ export function splitWords(text: string): string[] {
       }
     }
 
-    if (pending) words.push(pending);
+    if (pending) {
+      words.push(pending);
+    }
   }
 
   return words;
 }
 
 export function splitChars(word: string): string[] | null {
-  if (JOINING_SCRIPT.test(word)) return null;
+  if (JOINING_SCRIPT.test(word)) {
+    return null;
+  }
 
   return Array.from(graphemeSegmenter.segment(word), ({ segment }) => segment);
 }

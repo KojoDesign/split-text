@@ -18,7 +18,9 @@ describe("accessibility", () => {
     const el = document.createElement(tag);
     el.id = "a11y";
     el.innerHTML = html;
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, v);
+    }
     root.appendChild(el);
     return el;
   };
@@ -30,7 +32,9 @@ describe("accessibility", () => {
     expect(h1.getAttribute("aria-label")).toBe("Hello world");
     const lines = h1.querySelectorAll(".split-line");
     expect(lines.length).toBeGreaterThan(0);
-    for (const line of lines) expect(line.getAttribute("aria-hidden")).toBe("true");
+    for (const line of lines) {
+      expect(line.getAttribute("aria-hidden")).toBe("true");
+    }
     expect(h1.querySelector(".split-sr-only")).toBeNull();
   });
 

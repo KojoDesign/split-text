@@ -16,8 +16,12 @@ function stub(orig: Record<number, number>, now: number[], mirror = false) {
     return place(orig[this.startOffset]!);
   };
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
-    if (this.classList.contains("split-char")) return place(now[Number(this.dataset.index)]!);
-    if (this.classList.contains("split-word")) return rect(0);
+    if (this.classList.contains("split-char")) {
+      return place(now[Number(this.dataset.index)]!);
+    }
+    if (this.classList.contains("split-word")) {
+      return rect(0);
+    }
     return el.call(this);
   };
   restore = () => {

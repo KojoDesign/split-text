@@ -8,8 +8,12 @@ function setup(style: string) {
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     const r = (left: number, width: number, height: number) =>
       ({ left, right: left + width, top: 0, bottom: height, width, height }) as DOMRect;
-    if (this.classList.contains("split-char")) return r(Number(this.dataset.index) * 10, 10, 20);
-    if (this.classList.contains("split-word")) return r(0, 30, 20);
+    if (this.classList.contains("split-char")) {
+      return r(Number(this.dataset.index) * 10, 10, 20);
+    }
+    if (this.classList.contains("split-word")) {
+      return r(0, 30, 20);
+    }
     return r(0, 100, 20);
   };
   const p = document.createElement("p");
