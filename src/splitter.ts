@@ -5,10 +5,7 @@ import { createSpan } from "./utils";
 /**
  * Splits text content of a single element into characters, words, and lines.
  */
-export function splitter(
-  element: Element,
-  { splitBy, classNames = {}, inline }: SplitTextOptions = {},
-) {
+export function splitter(element: Element, { classNames = {}, inline }: SplitTextOptions = {}) {
   // Use classNames with defaults if properties are not provided
   const wordClass = classNames.word ?? "split-word";
   const lineClass = classNames.line ?? "split-line";
@@ -31,7 +28,7 @@ export function splitter(
   };
 
   // Split text into words
-  const words = splitBy === undefined ? splitWords(text) : text.split(splitBy);
+  const words = splitWords(text);
   const wordElements: HTMLElement[] = [];
   const spacerElements: Node[] = [];
 
@@ -68,18 +65,10 @@ export function splitter(
     // Add the word to the fragment
     fragment.appendChild(wordSpan);
 
-    // Add delimiter if not the last word
     if (wordIndex < words.length - 1) {
-      if (splitBy === undefined) {
-        const spaceNode = document.createTextNode(" ");
-        fragment.appendChild(spaceNode);
-        spacerElements.push(spaceNode);
-      } else {
-        const delimiterSpan = createSpan(`${charClass}-delimiter`, undefined, inline);
-        delimiterSpan.textContent = splitBy;
-        wordSpan.appendChild(delimiterSpan);
-        splitElements.chars.push(delimiterSpan);
-      }
+      const spaceNode = document.createTextNode(" ");
+      fragment.appendChild(spaceNode);
+      spacerElements.push(spaceNode);
     }
   }
 

@@ -54,7 +54,6 @@ revert();
 
 ```javascript
 splitText("#element", {
-  splitBy: ",", // Custom delimiter (default: split on whitespace)
   classNames: {
     word: "word", // CSS class for word spans (default: 'split-word')
     char: "char", // CSS class for character spans (default: 'split-char')

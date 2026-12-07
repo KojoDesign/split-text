@@ -19,7 +19,6 @@ export interface ClassNames {
 }
 
 export interface SplitTextOptions {
-  splitBy?: string;
   classNames?: ClassNames;
   inline?: boolean;
 }
