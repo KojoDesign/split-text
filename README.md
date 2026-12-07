@@ -51,6 +51,61 @@ revert();
 
 `revert()` restores the element's original nodes and attributes.
 
+### Handle resize & font loading
+
+Pass a callback to re-split automatically when the element's width changes or web fonts finish loading. It is called after every split, and whatever it returns is cleaned up before the next split.
+
+```js
+splitText("h1", ({ words }) =>
+  animate(words, { opacity: [0, 1], y: [10, 0] }, { delay: stagger(0.05) }),
+);
+```
+
+Return a function to clean up anything else, such as event listeners. An object with `stop()`, `kill()` or `cancel()` (an animation) is also supported.
+
+```js
+splitText("h1", ({ words }) => {
+  const onClick = () => {};
+  words.forEach((word) => word.addEventListener("click", onClick));
+  return () => words.forEach((word) => word.removeEventListener("click", onClick));
+});
+```
+
+Options go second: `splitText("h1", { inline: true }, onSplit)`. The returned object is the same every time and its `chars`, `words` and `lines` are reassigned after each split, so read them inside the callback. `revert()` stops observing, runs the cleanup and restores the element.
+
+#### Using with Motion
+
+```js
+import { splitText } from "@kojodesign/split-text";
+import { animate, hover, scopeMotion, stagger } from "motion";
+
+function withMotion(setup) {
+  let time = 0;
+  return (result) => {
+    let animation;
+    const scope = scopeMotion(() => {
+      animation = setup(result);
+      if (animation) animation.time = time;
+    });
+    return () => {
+      if (animation) time = animation.time;
+      scope.stop();
+    };
+  };
+}
+
+splitText(
+  "h1",
+  withMotion(({ words }) => {
+    hover(words, (word) => {
+      animate(word, { scale: 1.1 });
+      return () => animate(word, { scale: 1 });
+    });
+    return animate(words, { opacity: [0, 1], y: [10, 0] }, { delay: stagger(0.05) });
+  }),
+);
+```
+
 ### Options
 
 ```javascript
