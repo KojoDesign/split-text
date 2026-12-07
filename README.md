@@ -88,30 +88,10 @@ gsap.from(chars, {
 });
 ```
 
-### Recursive Animation
-
-```javascript
-// Animate all paragraphs in a container
-const { words } = splitText("#article", {
-  recursive: true,
-  classNames: {
-    word: "animated-word",
-  },
-});
-
-gsap.from(words, {
-  opacity: 0,
-  y: 10,
-  duration: 0.3,
-  stagger: 0.01,
-});
-```
-
 ## Development
 
 To run tests:
 
 ```bash
-pnpm test
-``
+bun test
 ```
