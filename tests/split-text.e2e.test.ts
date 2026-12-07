@@ -77,11 +77,9 @@ describe("splitText - Integration Tests", () => {
       container.textContent = "Test multiple words here";
 
       const result = splitText("#classes-container", {
-        classNames: {
-          word: "word-element",
-          char: "char-element",
-          line: "line-element",
-        },
+        wordClass: "word-element",
+        charClass: "char-element",
+        lineClass: "line-element",
       });
 
       // Check all words have the correct class
@@ -105,11 +103,9 @@ describe("splitText - Integration Tests", () => {
       container.textContent = "Test";
 
       const result = splitText("#special-class-container", {
-        classNames: {
-          word: "word-class_with-special.chars",
-          char: "char-class_with-special.chars",
-          line: "line-class_with-special.chars",
-        },
+        wordClass: "word-class_with-special.chars",
+        charClass: "char-class_with-special.chars",
+        lineClass: "line-class_with-special.chars",
       });
 
       expect(result.words[0]?.className).toBe("word-class_with-special.chars");
@@ -136,28 +132,6 @@ describe("splitText - Integration Tests", () => {
 
       for (const line of result.lines) {
         expect(line.style.display).toBe("block");
-      }
-    });
-
-    it("should use inline display style when inline option is true", () => {
-      container.id = "inline-display-container";
-      container.textContent = "Inline display style";
-
-      const result = splitText("#inline-display-container", {
-        inline: true,
-      });
-
-      // Check that all elements use inline when the option is set
-      for (const word of result.words) {
-        expect(word.style.display).toBe("inline");
-      }
-
-      for (const char of result.chars) {
-        expect(char.style.display).toBe("inline");
-      }
-
-      for (const line of result.lines) {
-        expect(line.style.display).toBe("inline");
       }
     });
   });

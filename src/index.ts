@@ -16,11 +16,9 @@ export type { OnSplit, SplitCleanup, SplitHandle, SplitResult, SplitTextOptions 
  *
  * @param elementOrSelector - The element or selector of the element to split. If multiple elements are found, only the first will be split.
  * @param options - Options.
- * @param options.classNames - Object containing class names for different elements.
- * @param options.classNames.word - The class to apply to word elements. Default is "split-word".
- * @param options.classNames.line - The class to apply to line elements. Default is "split-line".
- * @param options.classNames.char - The class to apply to character elements. Default is "split-char".
- * @param options.inline - Whether to use 'inline' instead of 'inline-block' for display style. Default is false.
+ * @param options.charClass - The class to apply to character elements. Default is "split-char".
+ * @param options.wordClass - The class to apply to word elements. Default is "split-word".
+ * @param options.lineClass - The class to apply to line elements. Default is "split-line".
  * @param onSplit - Optional callback. When given, the text is re-split whenever the element's inline size changes or web fonts finish loading. It runs in a Motion scope rooted at the element, so everything it starts is stopped before the next split and on `revert()`. A returned function is run then too, and a returned animation resumes at the same time after a re-split.
  * @returns An object with the chars, words, and lines DOM nodes as lists, and a `revert` function. With `onSplit` the same object is returned every time and its lists are reassigned after each split, so read them inside `onSplit`.
  */
