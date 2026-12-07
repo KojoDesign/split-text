@@ -17,7 +17,7 @@ import { resolveElements } from "./utils";
  */
 export function splitText(
   elementOrSelector: HTMLElement | string,
-  { splitBy = " ", classNames = {}, inline }: SplitTextOptions = {}
+  { splitBy = " ", classNames = {}, inline }: SplitTextOptions = {},
 ) {
   const [element] = resolveElements(elementOrSelector);
 

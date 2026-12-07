@@ -8,7 +8,7 @@ import type {
 export function resolveElements(
   elementOrSelector: ElementOrSelector,
   scope?: AnimationScope,
-  selectorCache?: SelectorCache
+  selectorCache?: SelectorCache,
 ): Element[] {
   if (elementOrSelector instanceof EventTarget) {
     return [elementOrSelector];
@@ -21,9 +21,7 @@ export function resolveElements(
       root = scope.current;
     }
 
-    const elements =
-      selectorCache?.[elementOrSelector] ??
-      root.querySelectorAll(elementOrSelector);
+    const elements = selectorCache?.[elementOrSelector] ?? root.querySelectorAll(elementOrSelector);
 
     return elements ? Array.from(elements) : [];
   }
@@ -38,11 +36,7 @@ export function resolveElements(
  * @param inline - Whether to use 'inline' instead of 'inline-block' for display style
  * @returns The created span element
  */
-export function createSpan(
-  className: string,
-  index?: number,
-  inline?: boolean
-) {
+export function createSpan(className: string, index?: number, inline?: boolean) {
   const span = document.createElement("span");
   if (className) span.className = className;
   if (index !== undefined) span.dataset.index = index.toString();

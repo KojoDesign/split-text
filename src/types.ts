@@ -1,16 +1,10 @@
-export type ElementOrSelector =
-  | Element
-  | Element[]
-  | NodeListOf<Element>
-  | string;
+export type ElementOrSelector = Element | Element[] | NodeListOf<Element> | string;
 
 export interface WithQuerySelectorAll {
   querySelectorAll: Element["querySelectorAll"];
 }
 
-export interface AnimationScope<
-  T extends WithQuerySelectorAll = WithQuerySelectorAll
-> {
+export interface AnimationScope<T extends WithQuerySelectorAll = WithQuerySelectorAll> {
   readonly current: T;
 }
 

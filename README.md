@@ -53,7 +53,7 @@ splitText("#element", {
   inline: false, // Use 'inline' instead of 'inline-block' for display style (default: false)
 });
 ```
- 
+
 #### Display Style
 
 By default, all split elements use `display: inline-block`. You can change this to `display: inline` with the `inline` option:
@@ -61,7 +61,7 @@ By default, all split elements use `display: inline-block`. You can change this 
 ```javascript
 // Use inline display style
 splitText("#element", {
-  inline: true
+  inline: true,
 });
 ```
 
@@ -76,8 +76,8 @@ import { gsap } from "gsap";
 // Split text and animate characters
 const { chars } = splitText("#animated-text", {
   classNames: {
-    char: "animated-char"
-  }
+    char: "animated-char",
+  },
 });
 
 gsap.from(chars, {
@@ -92,11 +92,11 @@ gsap.from(chars, {
 
 ```javascript
 // Animate all paragraphs in a container
-const { words } = splitText("#article", { 
+const { words } = splitText("#article", {
   recursive: true,
   classNames: {
-    word: "animated-word"
-  }
+    word: "animated-word",
+  },
 });
 
 gsap.from(words, {
@@ -114,3 +114,4 @@ To run tests:
 ```bash
 pnpm test
 ``
+```

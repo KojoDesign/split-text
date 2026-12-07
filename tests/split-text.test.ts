@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+
 import { splitText } from "../src/index";
 
 describe("splitText", () => {
@@ -195,9 +196,7 @@ describe("splitText", () => {
       splitText("#content-container");
 
       // The text content should be preserved (without spaces between words due to DOM structure)
-      const reconstructedText = container.textContent
-        ?.replace(/\s+/g, " ")
-        .trim();
+      const reconstructedText = container.textContent?.replace(/\s+/g, " ").trim();
       expect(reconstructedText).toBe(originalText);
     });
   });
@@ -274,8 +273,7 @@ describe("splitText", () => {
       container.id = "wrap-container";
       container.style.width = "50px";
       container.style.fontSize = "20px";
-      container.textContent =
-        "This is a very long text that should wrap to multiple lines";
+      container.textContent = "This is a very long text that should wrap to multiple lines";
 
       const result = splitText("#wrap-container");
 
@@ -315,9 +313,7 @@ describe("splitText", () => {
 
       splitText("#delimiter-spans-container", { splitBy: "," });
 
-      const delimiterSpans = container.querySelectorAll(
-        ".split-char-delimiter"
-      );
+      const delimiterSpans = container.querySelectorAll(".split-char-delimiter");
       expect(delimiterSpans).toHaveLength(2); // Two commas
       expect(delimiterSpans[0]?.textContent).toBe(",");
     });

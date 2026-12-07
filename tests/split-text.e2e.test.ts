@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+
 import { splitText } from "../src/index";
 
 describe("splitText - Integration Tests", () => {
@@ -345,11 +346,7 @@ describe("splitText - Integration Tests", () => {
 
       // Single character word "I" should have proper indexing
       expect(result.words[0]?.dataset.index).toBe("0");
-      expect(
-        result.words[0]
-          ?.querySelector(".split-char")
-          ?.getAttribute("data-index")
-      ).toBe("0");
+      expect(result.words[0]?.querySelector(".split-char")?.getAttribute("data-index")).toBe("0");
     });
   });
 });
