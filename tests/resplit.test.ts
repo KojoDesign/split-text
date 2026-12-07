@@ -1,33 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 
+import { scopeMotion } from "motion";
+
 import { splitText } from "../src/index";
+import { fireResize } from "./resize-stub";
 
 describe("splitText onSplit", () => {
   let el: HTMLElement;
-  let fire: (size: number) => void;
+  const fire = (size: number) => fireResize(el, size);
   let fonts: EventTarget;
   const g = globalThis as any;
-  let origRO: unknown;
   let origRAF: unknown;
   let origCAF: unknown;
   const html = "Hello brave new world";
 
   beforeEach(() => {
-    origRO = g.ResizeObserver;
     origRAF = g.requestAnimationFrame;
     origCAF = g.cancelAnimationFrame;
-    g.ResizeObserver = class {
-      connected = true;
-      constructor(cb: (entries: unknown[]) => void) {
-        fire = (size) => {
-          if (this.connected) cb([{ contentRect: { width: size } }]);
-        };
-      }
-      observe() {}
-      disconnect() {
-        this.connected = false;
-      }
-    };
     g.requestAnimationFrame = (cb: (t: number) => void) => {
       cb(0);
       return 1;
@@ -44,7 +33,6 @@ describe("splitText onSplit", () => {
 
   afterEach(() => {
     document.body.removeChild(el);
-    g.ResizeObserver = origRO;
     g.requestAnimationFrame = origRAF;
     g.cancelAnimationFrame = origCAF;
     delete (document as any).fonts;
@@ -84,15 +72,27 @@ describe("splitText onSplit", () => {
     expect(onSplit).toHaveBeenCalledTimes(2);
   });
 
-  for (const method of ["stop", "kill", "cancel"]) {
-    it(`calls ${method}() on returned object`, () => {
-      const fn = mock(() => {});
-      splitText("#resplit", () => ({ [method]: fn }) as any);
-      fire(100);
-      fire(300);
-      expect(fn).toHaveBeenCalledTimes(1);
+  it("resumes the returned animation at the previous time", () => {
+    const anims: { time: number }[] = [];
+    splitText("#resplit", () => {
+      const a = { time: 0, stop() {} };
+      anims.push(a);
+      return a as any;
     });
-  }
+    anims[0]!.time = 0.7;
+    fire(100);
+    fire(300);
+    expect(anims.length).toBe(2);
+    expect(anims[1]!.time).toBe(0.7);
+  });
+
+  it("reverts when an enclosing Motion scope stops", () => {
+    const outer = scopeMotion(() => {
+      splitText("#resplit", () => {});
+    });
+    outer.stop();
+    expect(el.innerHTML).toBe(html);
+  });
 
   it("re-splits on font load", () => {
     const onSplit = mock(() => {});

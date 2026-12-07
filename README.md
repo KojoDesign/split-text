@@ -10,12 +10,12 @@ A lightweight library for splitting text into individual characters, words, and 
 - Respects kerning: characters stay where the browser rendered them
 - Customizable CSS classes
 - TypeScript support
-- Zero dependencies
+- Built for [Motion](https://motion.dev)
 
 ## Installation
 
 ```bash
-pnpm install
+pnpm add @kojodesign/split-text motion
 ```
 
 ## Usage
@@ -54,58 +54,24 @@ revert();
 
 ### Handle resize & font loading
 
-Pass a callback to re-split automatically when the element's width changes or web fonts finish loading. It is called after every split, and whatever it returns is cleaned up before the next split.
-
-```js
-splitText("h1", ({ words }) =>
-  animate(words, { opacity: [0, 1], y: [10, 0] }, { delay: stagger(0.05) }),
-);
-```
-
-Return a function to clean up anything else, such as event listeners. An object with `stop()`, `kill()` or `cancel()` (an animation) is also supported.
-
-```js
-splitText("h1", ({ words }) => {
-  const onClick = () => {};
-  words.forEach((word) => word.addEventListener("click", onClick));
-  return () => words.forEach((word) => word.removeEventListener("click", onClick));
-});
-```
-
-Options go second: `splitText("h1", { inline: true }, onSplit)`. The returned object is the same every time and its `chars`, `words` and `lines` are reassigned after each split, so read them inside the callback. `revert()` stops observing, runs the cleanup and restores the element.
-
-#### Using with Motion
+Pass a callback to re-split automatically when the element's width changes or web fonts finish loading. The callback runs in a Motion scope, so everything started in it (animations, `hover`, `press`, `inView`, `scroll`) is stopped before each re-split. A returned animation resumes at the same time, so a resize doesn't replay it.
 
 ```js
 import { splitText } from "@kojodesign/split-text";
-import { animate, hover, scopeMotion, stagger } from "motion";
+import { animate, hover, stagger } from "motion";
 
-function withMotion(setup) {
-  let time = 0;
-  return (result) => {
-    let animation;
-    const scope = scopeMotion(() => {
-      animation = setup(result);
-      if (animation) animation.time = time;
-    });
-    return () => {
-      if (animation) time = animation.time;
-      scope.stop();
-    };
-  };
-}
-
-splitText(
-  "h1",
-  withMotion(({ words }) => {
-    hover(words, (word) => {
-      animate(word, { scale: 1.1 });
-      return () => animate(word, { scale: 1 });
-    });
-    return animate(words, { opacity: [0, 1], y: [10, 0] }, { delay: stagger(0.05) });
-  }),
-);
+splitText("h1", ({ words }) => {
+  hover(words, (word) => {
+    animate(word, { scale: 1.1 });
+    return () => animate(word, { scale: 1 });
+  });
+  return animate(words, { opacity: [0, 1], y: [10, 0] }, { delay: stagger(0.05) });
+});
 ```
+
+Return a function instead to clean up anything else, such as event listeners.
+
+Options go second: `splitText("h1", { inline: true }, onSplit)`. The returned object is the same every time and its `chars`, `words` and `lines` are reassigned after each split, so read them inside the callback. `revert()`, or stopping a Motion scope that `splitText` was called in, stops observing, stops the callback's scope and restores the element.
 
 ### Options
 
