@@ -1,3 +1,4 @@
+import { splitChars, splitWords } from "./tokenize";
 import type { SplitTextOptions } from "./types";
 import { createSpan } from "./utils";
 
@@ -6,7 +7,7 @@ import { createSpan } from "./utils";
  */
 export function splitter(
   element: Element,
-  { splitBy = " ", classNames = {}, inline }: SplitTextOptions = {},
+  { splitBy, classNames = {}, inline }: SplitTextOptions = {},
 ) {
   // Use classNames with defaults if properties are not provided
   const wordClass = classNames.word ?? "split-word";
@@ -30,9 +31,12 @@ export function splitter(
   };
 
   // Split text into words
-  const words = text.split(splitBy);
+  const words = splitBy === undefined ? splitWords(text) : text.split(splitBy);
   const wordElements: HTMLElement[] = [];
   const spacerElements: Node[] = [];
+
+  let wordCount = 0;
+  let charCount = 0;
 
   // First pass: Create word and character elements
   for (let wordIndex = 0; wordIndex < words.length; wordIndex++) {
@@ -42,17 +46,23 @@ export function splitter(
       continue;
     }
 
-    const wordSpan = createSpan(wordClass, wordIndex, inline);
+    const wordSpan = createSpan(wordClass, wordCount++, inline);
 
     splitElements.words.push(wordSpan);
     wordElements.push(wordSpan);
 
     // Add characters to the word
-    for (const [charIndex, char] of Array.from(word).entries()) {
-      const charSpan = createSpan(charClass, charIndex, inline);
-      charSpan.textContent = char;
-      wordSpan.appendChild(charSpan);
-      splitElements.chars.push(charSpan);
+    const chars = splitChars(word);
+
+    if (chars) {
+      for (const char of chars) {
+        const charSpan = createSpan(charClass, charCount++, inline);
+        charSpan.textContent = char;
+        wordSpan.appendChild(charSpan);
+        splitElements.chars.push(charSpan);
+      }
+    } else {
+      wordSpan.textContent = word;
     }
 
     // Add the word to the fragment
@@ -60,7 +70,7 @@ export function splitter(
 
     // Add delimiter if not the last word
     if (wordIndex < words.length - 1) {
-      if (splitBy === " ") {
+      if (splitBy === undefined) {
         const spaceNode = document.createTextNode(" ");
         fragment.appendChild(spaceNode);
         spacerElements.push(spaceNode);

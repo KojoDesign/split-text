@@ -332,10 +332,12 @@ describe("splitText - Integration Tests", () => {
       expect(result.words[1]?.dataset.index).toBe("1");
       expect(result.words[2]?.dataset.index).toBe("2");
 
-      // Check that character indices reset for each word
+      // Character indices run across the whole element
       const firstWordChars = result.words[0]?.querySelectorAll(".split-char");
       expect(firstWordChars?.[0]?.getAttribute("data-index")).toBe("0");
       expect(firstWordChars?.[1]?.getAttribute("data-index")).toBe("1");
+      const secondWordChars = result.words[1]?.querySelectorAll(".split-char");
+      expect(secondWordChars?.[0]?.getAttribute("data-index")).toBe("5");
     });
 
     it("should handle data attributes for single character words", () => {

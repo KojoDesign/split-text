@@ -7,7 +7,7 @@ import { resolveElements } from "./utils";
  *
  * @param elementOrSelector - The element or selector of the element to split. If multiple elements are found, only the first will be split.
  * @param options - Options.
- * @param options.splitBy - The string to split by. Default is space.
+ * @param options.splitBy - Custom delimiter. Default: split on whitespace, with dictionary-based word detection for CJK/Thai.
  * @param options.classNames - Object containing class names for different elements.
  * @param options.classNames.word - The class to apply to word elements. Default is "split-word".
  * @param options.classNames.line - The class to apply to line elements. Default is "split-line".
@@ -17,7 +17,7 @@ import { resolveElements } from "./utils";
  */
 export function splitText(
   elementOrSelector: HTMLElement | string,
-  { splitBy = " ", classNames = {}, inline }: SplitTextOptions = {},
+  { splitBy, classNames = {}, inline }: SplitTextOptions = {},
 ) {
   const [element] = resolveElements(elementOrSelector);
 

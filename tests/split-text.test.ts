@@ -238,7 +238,52 @@ describe("splitText", () => {
 
       const result = splitText("#newlines-container");
 
-      expect(result.words).toHaveLength(3); // "Line", "one\nLine", "two"
+      expect(result.words).toHaveLength(4);
+    });
+  });
+
+  describe("unicode segmentation", () => {
+    it("keeps multi-part emoji whole", () => {
+      container.id = "unicode-container";
+      container.textContent = "Hi 👨‍👩‍👧";
+      const result = splitText("#unicode-container");
+      expect(result.words).toHaveLength(2);
+      expect(result.chars).toHaveLength(3);
+    });
+
+    it("does not split joining scripts into chars", () => {
+      container.id = "unicode-container";
+      container.textContent = "مرحبا بالعالم";
+      const result = splitText("#unicode-container");
+      expect(result.words).toHaveLength(2);
+      expect(result.chars).toHaveLength(0);
+      expect(container.textContent).toBe("مرحبا بالعالم");
+    });
+
+    it("uses global char and word indexes", () => {
+      container.id = "unicode-container";
+      container.textContent = "Hello world";
+      const result = splitText("#unicode-container");
+      expect(result.chars.map((c) => c.dataset.index)).toEqual([
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+      ]);
+      expect(result.words.map((w) => w.dataset.index)).toEqual(["0", "1"]);
+    });
+
+    it("has no gaps in word indexes for repeated spaces", () => {
+      container.id = "unicode-container";
+      container.textContent = "a  b";
+      const result = splitText("#unicode-container");
+      expect(result.words.map((w) => w.dataset.index)).toEqual(["0", "1"]);
     });
   });
 
