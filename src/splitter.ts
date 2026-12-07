@@ -2,131 +2,132 @@ import { splitChars, splitWords } from "./tokenize";
 import type { SplitTextOptions } from "./types";
 import { createSpan } from "./utils";
 
+const isSpace = (node: Node | null) =>
+  node?.nodeType === Node.TEXT_NODE && !node.textContent?.trim();
+
+// Extends a line's last word to the whitespace and <br> that follow it, climbing out of
+// inline ancestors it ends so they aren't left behind as empty clones on the next line.
+function endOfLine(word: Node, root: Node) {
+  let end = word;
+  const climb = () => {
+    while (!end.nextSibling && end.parentNode && end.parentNode !== root) end = end.parentNode;
+  };
+
+  climb();
+  if (isSpace(end.nextSibling)) {
+    end = end.nextSibling!;
+    climb();
+  }
+  if (end.nextSibling?.nodeName === "BR") end = end.nextSibling;
+
+  return end;
+}
+
 /**
  * Splits text content of a single element into characters, words, and lines.
  */
 export function splitter(element: Element, { classNames = {}, inline }: SplitTextOptions = {}) {
-  // Use classNames with defaults if properties are not provided
   const wordClass = classNames.word ?? "split-word";
   const lineClass = classNames.line ?? "split-line";
   const charClass = classNames.char ?? "split-char";
 
   const originalNodes = Array.from(element.childNodes);
   const originalAriaLabel = element.getAttribute("aria-label");
-  const text = element?.textContent || "";
 
-  element.setAttribute("aria-label", text);
+  element.setAttribute("aria-label", element.textContent ?? "");
+  element.replaceChildren(...originalNodes.map((node) => node.cloneNode(true)));
 
-  // Create a document fragment to minimize DOM operations
-  const fragment = document.createDocumentFragment();
+  const chars: HTMLElement[] = [];
+  const words: HTMLElement[] = [];
 
-  // Track split elements
-  const splitElements = {
-    chars: [] as HTMLElement[],
-    words: [] as HTMLElement[],
-    lines: [] as HTMLElement[],
-  };
+  const textNodes: Text[] = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (!node.parentElement?.closest("script, style, svg")) textNodes.push(node);
+  }
 
-  // Split text into words
-  const words = splitWords(text);
-  const wordElements: HTMLElement[] = [];
-  const spacerElements: Node[] = [];
+  for (const node of textNodes) {
+    const text = node.data;
+    const parts = splitWords(text);
 
-  let wordCount = 0;
-  let charCount = 0;
+    if (!parts.some(Boolean)) continue;
 
-  // First pass: Create word and character elements
-  for (let wordIndex = 0; wordIndex < words.length; wordIndex++) {
-    const word = words[wordIndex];
+    const fragment = document.createDocumentFragment();
 
-    if (!word) {
-      continue;
-    }
+    if (/^\s/.test(text)) fragment.append(" ");
 
-    const wordSpan = createSpan(wordClass, wordCount++, inline);
+    for (let i = 0; i < parts.length; i++) {
+      const word = parts[i];
 
-    splitElements.words.push(wordSpan);
-    wordElements.push(wordSpan);
+      if (!word) continue;
 
-    // Add characters to the word
-    const chars = splitChars(word);
+      const wordSpan = createSpan(wordClass, words.length, inline);
+      words.push(wordSpan);
 
-    if (chars) {
-      for (const char of chars) {
-        const charSpan = createSpan(charClass, charCount++, inline);
-        charSpan.textContent = char;
-        wordSpan.appendChild(charSpan);
-        splitElements.chars.push(charSpan);
+      const wordChars = splitChars(word);
+
+      if (wordChars) {
+        for (const char of wordChars) {
+          const charSpan = createSpan(charClass, chars.length, inline);
+          charSpan.textContent = char;
+          wordSpan.appendChild(charSpan);
+          chars.push(charSpan);
+        }
+      } else {
+        wordSpan.textContent = word;
       }
-    } else {
-      wordSpan.textContent = word;
+
+      fragment.appendChild(wordSpan);
+
+      if (i < parts.length - 1) fragment.append(" ");
     }
 
-    // Add the word to the fragment
-    fragment.appendChild(wordSpan);
+    if (/\s$/.test(text)) fragment.append(" ");
 
-    if (wordIndex < words.length - 1) {
-      const spaceNode = document.createTextNode(" ");
-      fragment.appendChild(spaceNode);
-      spacerElements.push(spaceNode);
+    node.replaceWith(fragment);
+  }
+
+  const writingMode = getComputedStyle(element).writingMode;
+  const vertical = /^(vertical|sideways)/.test(writingMode);
+  const rightToLeft = writingMode.endsWith("-rl");
+
+  const lastWords: HTMLElement[] = [];
+  let linePosition = 0;
+
+  words.forEach((word, i) => {
+    const rect = word.getBoundingClientRect();
+    const position = vertical ? (rightToLeft ? -rect.right : rect.left) : rect.top;
+    const size = vertical ? rect.width : rect.height;
+
+    if (i === 0 || position - linePosition > size / 2) {
+      if (i > 0) lastWords.push(words[i - 1]!);
+      linePosition = position;
     }
+  });
+
+  if (words.length) lastWords.push(words[words.length - 1]!);
+
+  const range = document.createRange();
+  const lines = lastWords.map((last, i) => {
+    range.setStart(element, 0);
+
+    if (i === lastWords.length - 1) range.setEnd(element, element.childNodes.length);
+    else range.setEndAfter(endOfLine(last, element));
+
+    const lineSpan = createSpan(lineClass, i, inline);
+    lineSpan.style.display = inline ? "inline" : "block";
+    lineSpan.append(range.extractContents());
+    return lineSpan;
+  });
+
+  element.prepend(...lines);
+
+  const seenIds = new Set<string>();
+  for (const el of element.querySelectorAll("[id]")) {
+    if (seenIds.has(el.id)) el.removeAttribute("id");
+    else seenIds.add(el.id);
   }
-
-  // Temporarily add the fragment to the DOM to measure positions
-  element.textContent = "";
-  element.appendChild(fragment);
-
-  // Measure word positions
-  const wordData = wordElements.map((wordSpan, index) => ({
-    element: wordSpan,
-    top: wordSpan.offsetTop,
-    index,
-    spacer: index < spacerElements.length ? spacerElements[index] : null,
-  }));
-
-  // Group words into lines based on top offset
-  const lines: { elements: Node[]; lineIndex: number }[] = [];
-
-  let currentLine: Node[] = [];
-  let currentTop = wordData[0]?.top ?? 0;
-  let lineIndex = 0;
-
-  for (const { element, top, spacer } of wordData) {
-    // Check if word starts a new line
-    if (top > currentTop && currentLine.length > 0) {
-      lines.push({ elements: currentLine, lineIndex: lineIndex++ });
-      currentLine = [];
-      currentTop = top;
-    }
-
-    currentLine.push(element);
-
-    if (spacer) currentLine.push(spacer);
-  }
-
-  // Add the last line
-  if (currentLine.length > 0) {
-    lines.push({ elements: currentLine, lineIndex });
-  }
-
-  // Create the final structure with lines
-  const finalFragment = document.createDocumentFragment();
-
-  for (const { elements, lineIndex } of lines) {
-    const lineSpan = createSpan(lineClass, lineIndex, inline);
-
-    splitElements.lines.push(lineSpan);
-
-    for (const node of elements) {
-      lineSpan.appendChild(node);
-    }
-
-    finalFragment.appendChild(lineSpan);
-  }
-
-  // Replace content with the final structure
-  element.textContent = "";
-  element.appendChild(finalFragment);
 
   const revert = () => {
     element.replaceChildren(...originalNodes);
@@ -134,5 +135,5 @@ export function splitter(element: Element, { classNames = {}, inline }: SplitTex
     else element.setAttribute("aria-label", originalAriaLabel);
   };
 
-  return { ...splitElements, revert };
+  return { chars, words, lines, revert };
 }

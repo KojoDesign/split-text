@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 
 import { splitText } from "../src/index";
+import { stubLines } from "./layout-stub";
 
 describe("splitText", () => {
   let container: HTMLElement;
@@ -152,7 +153,7 @@ describe("splitText", () => {
 
       expect(result.words[0]?.style.display).toBe("inline-block");
       expect(result.chars[0]?.style.display).toBe("inline-block");
-      expect(result.lines[0]?.style.display).toBe("inline-block");
+      expect(result.lines[0]?.style.display).toBe("block");
     });
 
     it("should use inline display style when inline option is true", () => {
@@ -310,10 +311,11 @@ describe("splitText", () => {
       container.style.fontSize = "20px";
       container.textContent = "This is a very long text that should wrap to multiple lines";
 
+      const restore = stubLines(2);
       const result = splitText("#wrap-container");
+      restore();
 
-      // Line detection may not work reliably in test environment
-      expect(result.lines.length).toBeGreaterThanOrEqual(1);
+      expect(result.lines).toHaveLength(6);
     });
 
     it("should handle single line text", () => {
