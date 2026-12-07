@@ -199,3 +199,7 @@ To run tests:
 ```bash
 bun test
 ```
+
+## Gradient text
+
+Elements styled with `background-clip: text` keep their gradient continuous across split characters automatically. Gradients set on an ancestor are not detected.

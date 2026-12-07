@@ -160,6 +160,28 @@ export function splitter(element: Element, { classNames = {}, inline }: SplitTex
     });
   }
 
+  const styled = element as Element & ElementCSSInlineStyle;
+  const originalBackgroundImage = styled.style.backgroundImage;
+  const computed = getComputedStyle(element);
+  const clip = computed.backgroundClip || computed.getPropertyValue("-webkit-background-clip");
+  if (clip === "text" && computed.backgroundImage !== "none") {
+    const image = computed.backgroundImage;
+    const box = element.getBoundingClientRect();
+    const targets = [...chars, ...words.filter((word) => !word.querySelector(`.${charClass}`))];
+    const rects = targets.map((t) => t.getBoundingClientRect());
+    targets.forEach((t, i) => {
+      const r = rects[i]!;
+      t.style.backgroundImage = image;
+      t.style.backgroundSize = `${box.width}px ${box.height}px`;
+      t.style.backgroundPosition = `${box.left - r.left}px ${box.top - r.top}px`;
+      t.style.backgroundRepeat = "no-repeat";
+      t.style.backgroundClip = "text";
+      t.style.setProperty("-webkit-background-clip", "text");
+      t.style.color = "transparent";
+    });
+    styled.style.backgroundImage = "none";
+  }
+
   if (!element.querySelector(INTERACTIVE)) {
     for (const line of lines) line.setAttribute("aria-hidden", "true");
 
@@ -182,6 +204,7 @@ export function splitter(element: Element, { classNames = {}, inline }: SplitTex
   }
 
   const revert = () => {
+    styled.style.backgroundImage = originalBackgroundImage;
     element.replaceChildren(...originalNodes);
     if (originalAriaLabel === null) element.removeAttribute("aria-label");
     else element.setAttribute("aria-label", originalAriaLabel);
