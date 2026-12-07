@@ -188,13 +188,15 @@ describe("splitText - Integration Tests", () => {
     });
 
     it("should handle elements with existing aria-label", () => {
-      container.id = "aria-label-container";
-      container.setAttribute("aria-label", "Original label");
-      container.textContent = "New text content";
+      const heading = document.createElement("h1");
+      heading.id = "aria-label-container";
+      heading.setAttribute("aria-label", "Original label");
+      heading.textContent = "New text content";
+      container.appendChild(heading);
 
       splitText("#aria-label-container");
 
-      expect(container.getAttribute("aria-label")).toBe("New text content");
+      expect(heading.getAttribute("aria-label")).toBe("Original label");
     });
   });
 
@@ -237,12 +239,14 @@ describe("splitText - Integration Tests", () => {
   describe("accessibility features", () => {
     it("should maintain accessibility with proper aria-label", () => {
       const originalText = "Accessible text content for screen readers";
-      container.id = "accessibility-container";
-      container.textContent = originalText;
+      const heading = document.createElement("h1");
+      heading.id = "accessibility-container";
+      heading.textContent = originalText;
+      container.appendChild(heading);
 
       splitText("#accessibility-container");
 
-      expect(container.getAttribute("aria-label")).toBe(originalText);
+      expect(heading.getAttribute("aria-label")).toBe(originalText);
 
       // The visual text should still be readable by screen readers
       const visualText = container.textContent;

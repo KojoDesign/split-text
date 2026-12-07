@@ -85,6 +85,18 @@ splitText("#element", {
 });
 ```
 
+## Accessibility
+
+Screen readers read the original copy rather than the split spans.
+
+- Headings (and elements with an explicit `role`) get an `aria-label`, unless one is already set.
+- Other elements get a visually-hidden copy of the original content, and the split lines are marked `aria-hidden`.
+- Elements containing links, buttons or other interactive content are left exposed so they remain usable.
+
+On non-heading elements, `element.textContent` includes the hidden copy.
+
+`revert()` removes everything added.
+
 ## Examples
 
 ### Animation with GSAP

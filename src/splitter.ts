@@ -2,6 +2,11 @@ import { splitChars, splitWords } from "./tokenize";
 import type { SplitTextOptions } from "./types";
 import { createSpan } from "./utils";
 
+const INTERACTIVE = "a[href], button, input, select, textarea, [tabindex], [contenteditable]";
+const NAMEABLE = /^H[1-6]$/;
+const SR_ONLY_STYLE =
+  "position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;user-select:none";
+
 const isSpace = (node: Node | null) =>
   node?.nodeType === Node.TEXT_NODE && !node.textContent?.trim();
 
@@ -34,7 +39,7 @@ export function splitter(element: Element, { classNames = {}, inline }: SplitTex
   const originalNodes = Array.from(element.childNodes);
   const originalAriaLabel = element.getAttribute("aria-label");
 
-  element.setAttribute("aria-label", element.textContent ?? "");
+  const label = (element.textContent ?? "").replace(/\s+/g, " ").trim();
   element.replaceChildren(...originalNodes.map((node) => node.cloneNode(true)));
 
   const chars: HTMLElement[] = [];
@@ -122,6 +127,21 @@ export function splitter(element: Element, { classNames = {}, inline }: SplitTex
   });
 
   element.prepend(...lines);
+
+  if (!element.querySelector(INTERACTIVE)) {
+    for (const line of lines) line.setAttribute("aria-hidden", "true");
+
+    if (NAMEABLE.test(element.tagName) || element.hasAttribute("role")) {
+      if (originalAriaLabel === null) element.setAttribute("aria-label", label);
+    } else {
+      const srOnly = document.createElement("span");
+      srOnly.className = "split-sr-only";
+      srOnly.style.cssText = SR_ONLY_STYLE;
+      srOnly.append(...originalNodes.map((node) => node.cloneNode(true)));
+      for (const el of srOnly.querySelectorAll("[id]")) el.removeAttribute("id");
+      element.append(srOnly);
+    }
+  }
 
   const seenIds = new Set<string>();
   for (const el of element.querySelectorAll("[id]")) {

@@ -67,8 +67,8 @@ describe("markup and lines", () => {
     const result = splitText("#markup");
 
     expect(result.lines).toHaveLength(3);
-    expect(container.querySelectorAll("em")).toHaveLength(3);
-    expect(container.querySelectorAll("#k")).toHaveLength(1);
+    expect(container.querySelectorAll(".split-line em")).toHaveLength(3);
+    expect(container.querySelectorAll(".split-line #k")).toHaveLength(1);
   });
 
   it("groups words into lines by block position", () => {
@@ -98,12 +98,12 @@ describe("markup and lines", () => {
 
   it("preserves text and spacing between elements", () => {
     container.innerHTML = "<strong>Bold</strong> and <em>italic</em> text";
-    const normalise = () => container.textContent!.replace(/\s+/g, " ").trim();
-    const before = normalise();
+    const before = container.textContent!.replace(/\s+/g, " ").trim();
 
     splitText("#markup");
 
-    expect(normalise()).toBe(before);
+    const visible = Array.from(container.querySelectorAll(".split-line"), (l) => l.textContent);
+    expect(visible.join("").replace(/\s+/g, " ").trim()).toBe(before);
     expect(container.querySelector("strong .split-word")?.textContent).toBe("Bold");
     expect(container.querySelector("em .split-word")?.textContent).toBe("italic");
   });
