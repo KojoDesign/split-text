@@ -52,6 +52,33 @@ export function splitter(element: Element, { classNames = {}, inline }: SplitTex
     if (!node.parentElement?.closest("script, style, svg")) textNodes.push(node);
   }
 
+  const { writingMode, direction } = getComputedStyle(element);
+  const vertical = /^(vertical|sideways)/.test(writingMode);
+  const rightToLeft = writingMode.endsWith("-rl");
+  const inlineStart = (rect: DOMRect) => (direction === "ltr" ? rect.left : -rect.right);
+
+  const origins: number[] = [];
+  const startsWord: boolean[] = [];
+  if (!vertical) {
+    const measure = document.createRange();
+    for (const node of textNodes) {
+      const text = node.data;
+      let cursor = 0;
+      for (const word of splitWords(text)) {
+        if (!word) continue;
+        let offset = text.indexOf(word, cursor);
+        cursor = offset + word.length;
+        (splitChars(word) ?? []).forEach((g, j) => {
+          measure.setStart(node, offset);
+          measure.setEnd(node, offset + g.length);
+          origins.push(inlineStart(measure.getBoundingClientRect()));
+          startsWord.push(j === 0);
+          offset += g.length;
+        });
+      }
+    }
+  }
+
   for (const node of textNodes) {
     const text = node.data;
     const parts = splitWords(text);
@@ -93,10 +120,6 @@ export function splitter(element: Element, { classNames = {}, inline }: SplitTex
     node.replaceWith(fragment);
   }
 
-  const writingMode = getComputedStyle(element).writingMode;
-  const vertical = /^(vertical|sideways)/.test(writingMode);
-  const rightToLeft = writingMode.endsWith("-rl");
-
   const lastWords: HTMLElement[] = [];
   let linePosition = 0;
 
@@ -127,6 +150,15 @@ export function splitter(element: Element, { classNames = {}, inline }: SplitTex
   });
 
   element.prepend(...lines);
+
+  if (!vertical) {
+    const now = chars.map((char) => inlineStart(char.getBoundingClientRect()));
+    chars.forEach((char, i) => {
+      if (startsWord[i]) return;
+      const correction = origins[i]! - origins[i - 1]! - (now[i]! - now[i - 1]!);
+      if (Math.abs(correction) > 0.01) char.style.marginInlineStart = `${correction}px`;
+    });
+  }
 
   if (!element.querySelector(INTERACTIVE)) {
     for (const line of lines) line.setAttribute("aria-hidden", "true");
