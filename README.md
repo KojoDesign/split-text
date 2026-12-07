@@ -54,7 +54,6 @@ revert();
 
 ```javascript
 splitText("#element", {
-  splitBy: " ", // Character to split words by (default: ' ')
   classNames: {
     word: "word", // CSS class for word spans (default: 'split-word')
     char: "char", // CSS class for character spans (default: 'split-char')
@@ -63,6 +62,12 @@ splitText("#element", {
   inline: false, // Use 'inline' instead of 'inline-block' for display style (default: false)
 });
 ```
+
+#### Languages & emoji
+
+By default, text is split on whitespace. Chinese, Japanese, Thai, Lao, Khmer and Myanmar text is split into words using `Intl.Segmenter`, and multi-part emoji (skin tones, flags, ZWJ sequences) stay in a single char. Joining scripts such as Arabic and Indic scripts are never split into chars, since splitting would break their letter shaping.
+
+`data-index` is the position of the element in the overall `chars`, `words` or `lines` list.
 
 #### Display Style
 

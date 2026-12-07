@@ -76,16 +76,6 @@ describe("splitText", () => {
   });
 
   describe("custom options", () => {
-    it("should use custom split delimiter", () => {
-      container.id = "delimiter-container";
-      container.textContent = "apple,banana,cherry";
-
-      const result = splitText("#delimiter-container", { splitBy: "," });
-
-      expect(result.words).toHaveLength(3);
-      expect(result.chars).toHaveLength(19); // 5 + 6 + 6 characters + 2 delimiters
-    });
-
     it("should apply custom CSS classes", () => {
       container.id = "custom-classes-container";
       container.textContent = "Hello world";
@@ -238,7 +228,52 @@ describe("splitText", () => {
 
       const result = splitText("#newlines-container");
 
-      expect(result.words).toHaveLength(3); // "Line", "one\nLine", "two"
+      expect(result.words).toHaveLength(4);
+    });
+  });
+
+  describe("unicode segmentation", () => {
+    it("keeps multi-part emoji whole", () => {
+      container.id = "unicode-container";
+      container.textContent = "Hi 👨‍👩‍👧";
+      const result = splitText("#unicode-container");
+      expect(result.words).toHaveLength(2);
+      expect(result.chars).toHaveLength(3);
+    });
+
+    it("does not split joining scripts into chars", () => {
+      container.id = "unicode-container";
+      container.textContent = "مرحبا بالعالم";
+      const result = splitText("#unicode-container");
+      expect(result.words).toHaveLength(2);
+      expect(result.chars).toHaveLength(0);
+      expect(container.textContent).toBe("مرحبا بالعالم");
+    });
+
+    it("uses global char and word indexes", () => {
+      container.id = "unicode-container";
+      container.textContent = "Hello world";
+      const result = splitText("#unicode-container");
+      expect(result.chars.map((c) => c.dataset.index)).toEqual([
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+      ]);
+      expect(result.words.map((w) => w.dataset.index)).toEqual(["0", "1"]);
+    });
+
+    it("has no gaps in word indexes for repeated spaces", () => {
+      container.id = "unicode-container";
+      container.textContent = "a  b";
+      const result = splitText("#unicode-container");
+      expect(result.words.map((w) => w.dataset.index)).toEqual(["0", "1"]);
     });
   });
 
@@ -289,33 +324,6 @@ describe("splitText", () => {
       const result = splitText("#single-line-container");
 
       expect(result.lines).toHaveLength(1);
-    });
-  });
-
-  describe("delimiter handling", () => {
-    it("should handle custom delimiter with spaces", () => {
-      container.id = "delimiter-spaces-container";
-      container.textContent = "apple | banana | cherry";
-
-      const result = splitText("#delimiter-spaces-container", {
-        splitBy: " | ",
-      });
-
-      expect(result.words).toHaveLength(3);
-      expect(result.words[0]?.textContent).toBe("apple | ");
-      expect(result.words[1]?.textContent).toBe("banana | ");
-      expect(result.words[2]?.textContent).toBe("cherry");
-    });
-
-    it("should create delimiter spans for non-space delimiters", () => {
-      container.id = "delimiter-spans-container";
-      container.textContent = "a,b,c";
-
-      splitText("#delimiter-spans-container", { splitBy: "," });
-
-      const delimiterSpans = container.querySelectorAll(".split-char-delimiter");
-      expect(delimiterSpans).toHaveLength(2); // Two commas
-      expect(delimiterSpans[0]?.textContent).toBe(",");
     });
   });
 

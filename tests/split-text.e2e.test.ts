@@ -282,44 +282,6 @@ describe("splitText - Integration Tests", () => {
     });
   });
 
-  describe("custom delimiter scenarios", () => {
-    it("should handle complex delimiters", () => {
-      container.id = "complex-delimiter-container";
-      container.textContent = "item1::item2::item3::item4";
-
-      const result = splitText("#complex-delimiter-container", {
-        splitBy: "::",
-      });
-
-      expect(result.words).toHaveLength(4);
-      expect(result.words[0]?.textContent).toBe("item1::");
-      expect(result.words[3]?.textContent).toBe("item4");
-    });
-
-    it("should handle delimiter at start and end", () => {
-      container.id = "edge-delimiter-container";
-      container.textContent = ",start,middle,end,";
-
-      const result = splitText("#edge-delimiter-container", { splitBy: "," });
-
-      // Empty words from leading/trailing delimiters are filtered out
-      expect(result.words.length).toBe(3);
-    });
-
-    it("should handle single character delimiter", () => {
-      container.id = "single-char-delimiter-container";
-      container.textContent = "a|b|c|d";
-
-      const result = splitText("#single-char-delimiter-container", {
-        splitBy: "|",
-      });
-
-      expect(result.words).toHaveLength(4);
-      expect(result.words[0]?.textContent).toBe("a|");
-      expect(result.words[1]?.textContent).toBe("b|");
-    });
-  });
-
   describe("data attributes and indexing", () => {
     it("should provide correct indexing for all elements", () => {
       container.id = "indexing-container";
@@ -332,10 +294,12 @@ describe("splitText - Integration Tests", () => {
       expect(result.words[1]?.dataset.index).toBe("1");
       expect(result.words[2]?.dataset.index).toBe("2");
 
-      // Check that character indices reset for each word
+      // Character indices run across the whole element
       const firstWordChars = result.words[0]?.querySelectorAll(".split-char");
       expect(firstWordChars?.[0]?.getAttribute("data-index")).toBe("0");
       expect(firstWordChars?.[1]?.getAttribute("data-index")).toBe("1");
+      const secondWordChars = result.words[1]?.querySelectorAll(".split-char");
+      expect(secondWordChars?.[0]?.getAttribute("data-index")).toBe("5");
     });
 
     it("should handle data attributes for single character words", () => {
