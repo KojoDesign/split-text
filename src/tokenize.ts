@@ -17,6 +17,7 @@ export function splitWords(text: string): string[] {
     }
 
     const start = words.length;
+
     let pending = "";
 
     for (const { segment, isWordLike } of wordSegmenter.segment(chunk)) {
