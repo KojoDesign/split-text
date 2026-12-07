@@ -36,12 +36,16 @@ export function splitText(
   maybeOnSplit?: OnSplit,
 ): SplitHandle {
   const [element] = resolveElements(elementOrSelector);
-  if (!element) throw new Error("Element not found");
+  if (!element) {
+    throw new Error("Element not found");
+  }
 
   const onSplit = typeof optionsOrOnSplit === "function" ? optionsOrOnSplit : maybeOnSplit;
   const opts = typeof optionsOrOnSplit === "function" ? {} : optionsOrOnSplit;
 
-  if (!onSplit) return splitter(element, opts);
+  if (!onSplit) {
+    return splitter(element, opts);
+  }
 
   const result: SplitHandle = { chars: [], words: [], lines: [], revert: () => owner.stop() };
   let current: SplitHandle | undefined;
@@ -52,7 +56,9 @@ export function splitText(
   let frame = 0;
 
   const split = () => {
-    if (animation) time = animation.time;
+    if (animation) {
+      time = animation.time;
+    }
     animation = undefined;
     splitScope?.stop();
     current?.revert();
@@ -62,7 +68,9 @@ export function splitText(
     splitScope = owner.ignore(() =>
       scopeMotion(element, () => {
         const ret = onSplit(result);
-        if (typeof ret === "function") return ret;
+        if (typeof ret === "function") {
+          return ret;
+        }
         if (ret) {
           animation = ret;
           animation.time = time;
@@ -79,7 +87,9 @@ export function splitText(
   // Stopping an enclosing Motion scope stops `owner` too, which reverts the split.
   const owner = scopeMotion(() => {
     resize(element, (_, { width }) => {
-      if (lastSize >= 0 && width !== lastSize) schedule();
+      if (lastSize >= 0 && width !== lastSize) {
+        schedule();
+      }
       lastSize = width;
     });
     document.fonts?.addEventListener("loadingdone", schedule);

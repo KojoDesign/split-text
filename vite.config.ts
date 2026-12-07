@@ -8,7 +8,7 @@ export default defineConfig({
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     plugins: ["import"],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
+    rules: { "vite-plus/prefer-vite-plus-imports": "error", curly: ["error", "all"] },
     options: { typeAware: true, typeCheck: true },
   },
   staged: {
