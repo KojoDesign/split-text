@@ -40,6 +40,16 @@ result.lines.forEach((line) => {
 });
 ```
 
+### Reverting
+
+```javascript
+const { chars, revert } = splitText("h1");
+
+revert();
+```
+
+`revert()` restores the element's original nodes and attributes.
+
 ### Options
 
 ```javascript

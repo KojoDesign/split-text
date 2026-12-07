@@ -345,4 +345,50 @@ describe("splitText", () => {
       expect(result.lines[0]).toBeInstanceOf(HTMLElement);
     });
   });
+
+  describe("revert", () => {
+    beforeEach(() => {
+      container.id = "revert-test";
+    });
+
+    it("should restore the original innerHTML", () => {
+      container.innerHTML = "<strong>Bold</strong> and <em>italic</em> text";
+      const before = container.innerHTML;
+
+      splitText("#revert-test").revert();
+
+      expect(container.innerHTML).toBe(before);
+    });
+
+    it("should restore the original nodes", () => {
+      container.innerHTML = "<strong>Bold</strong> and <em>italic</em> text";
+      const strong = container.querySelector("strong");
+
+      splitText("#revert-test").revert();
+
+      expect(container.querySelector("strong")).toBe(strong);
+    });
+
+    it("should restore the original aria-label", () => {
+      container.setAttribute("aria-label", "Original");
+      container.textContent = "Hello world";
+
+      splitText("#revert-test").revert();
+      expect(container.getAttribute("aria-label")).toBe("Original");
+
+      container.removeAttribute("aria-label");
+      splitText("#revert-test").revert();
+      expect(container.hasAttribute("aria-label")).toBe(false);
+    });
+
+    it("should split again identically after reverting", () => {
+      container.textContent = "One two three";
+
+      const first = splitText("#revert-test");
+      first.revert();
+      const second = splitText("#revert-test");
+
+      expect(second.words).toHaveLength(first.words.length);
+    });
+  });
 });

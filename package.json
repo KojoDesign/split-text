@@ -38,7 +38,7 @@
     "vite-plus": "1.9.0"
   },
   "peerDependencies": {
-    "typescript": "^7.0.2"
+    "typescript": "^6"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
