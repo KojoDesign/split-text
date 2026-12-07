@@ -7,6 +7,7 @@ A lightweight library for splitting text into individual characters, words, and 
 - Split text into characters, words, and lines
 - Preserve HTML structure: links, inline elements and `<br>` stay in place
 - Lines detected from real layout, including vertical writing modes
+- Respects kerning: characters stay where the browser rendered them
 - Customizable CSS classes
 - TypeScript support
 - Zero dependencies
