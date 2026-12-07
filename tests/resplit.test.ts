@@ -123,7 +123,7 @@ describe("splitText onSplit", () => {
   });
 
   it("accepts options and onSplit together", () => {
-    const result = splitText("#resplit", { classNames: { word: "w" } }, () => {});
+    const result = splitText("#resplit", { wordClass: "w" }, () => {});
     expect(result.words.every((w) => w.classList.contains("w"))).toBe(true);
   });
 });

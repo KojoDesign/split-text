@@ -1,14 +1,9 @@
 import type { AnimationPlaybackControls } from "motion";
 
-export interface ClassNames {
-  word?: string;
-  line?: string;
-  char?: string;
-}
-
 export interface SplitTextOptions {
-  classNames?: ClassNames;
-  inline?: boolean;
+  charClass?: string;
+  wordClass?: string;
+  lineClass?: string;
 }
 
 export interface SplitResult {
