@@ -135,7 +135,7 @@ describe("splitText - Integration Tests", () => {
       }
 
       for (const line of result.lines) {
-        expect(line.style.display).toBe("inline-block");
+        expect(line.style.display).toBe("block");
       }
     });
 

@@ -5,7 +5,8 @@ A lightweight library for splitting text into individual characters, words, and 
 ## Features
 
 - Split text into characters, words, and lines
-- Preserve HTML structure with recursive splitting
+- Preserve HTML structure: links, inline elements and `<br>` stay in place
+- Lines detected from real layout, including vertical writing modes
 - Customizable CSS classes
 - TypeScript support
 - Zero dependencies
@@ -69,9 +70,13 @@ By default, text is split on whitespace. Chinese, Japanese, Thai, Lao, Khmer and
 
 `data-index` is the position of the element in the overall `chars`, `words` or `lines` list.
 
+#### Markup
+
+Text inside links and inline elements (`<a>`, `<em>`, `<strong>`, …) is split in place, so the elements are kept. If an element spans several lines, it is copied into each line, and `id` attributes are removed from the copies. A word split by an element boundary (`<b>Hel</b>lo`) becomes two words.
+
 #### Display Style
 
-By default, all split elements use `display: inline-block`. You can change this to `display: inline` with the `inline` option:
+By default, chars and words use `display: inline-block` and lines use `display: block`. You can change all of them to `display: inline` with the `inline` option:
 
 ```javascript
 // Use inline display style
@@ -101,6 +106,22 @@ gsap.from(chars, {
   duration: 0.5,
   stagger: 0.02,
 });
+```
+
+### Masked reveals
+
+```css
+.split-line {
+  clip-path: inset(0 -0.1em -0.15em);
+}
+```
+
+```javascript
+import { animate, stagger } from "motion";
+
+const { words } = splitText("h1");
+
+animate(words, { y: ["110%", "0%"] }, { delay: stagger(0.05) });
 ```
 
 ## Development
