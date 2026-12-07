@@ -171,12 +171,14 @@ describe("splitText", () => {
 
     it("should preserve original text as aria-label", () => {
       const originalText = "Hello world";
-      container.id = "aria-container";
-      container.textContent = originalText;
+      const heading = document.createElement("h1");
+      heading.id = "aria-container";
+      heading.textContent = originalText;
+      container.appendChild(heading);
 
       splitText("#aria-container");
 
-      expect(container.getAttribute("aria-label")).toBe(originalText);
+      expect(heading.getAttribute("aria-label")).toBe(originalText);
     });
 
     it("should maintain text content after splitting", () => {
@@ -187,7 +189,13 @@ describe("splitText", () => {
       splitText("#content-container");
 
       // The text content should be preserved (without spaces between words due to DOM structure)
-      const reconstructedText = container.textContent?.replace(/\s+/g, " ").trim();
+      const reconstructedText = Array.from(
+        container.querySelectorAll(".split-line"),
+        (line) => line.textContent,
+      )
+        .join("")
+        .replace(/\s+/g, " ")
+        .trim();
       expect(reconstructedText).toBe(originalText);
     });
   });
@@ -248,7 +256,9 @@ describe("splitText", () => {
       const result = splitText("#unicode-container");
       expect(result.words).toHaveLength(2);
       expect(result.chars).toHaveLength(0);
-      expect(container.textContent).toBe("مرحبا بالعالم");
+      expect(
+        Array.from(container.querySelectorAll(".split-line"), (line) => line.textContent).join(""),
+      ).toBe("مرحبا بالعالم");
     });
 
     it("uses global char and word indexes", () => {
