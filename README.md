@@ -71,18 +71,15 @@ splitText("h1", ({ words }) => {
 
 Return a function instead to clean up anything else, such as event listeners.
 
-Options go second: `splitText("h1", { inline: true }, onSplit)`. The returned object is the same every time and its `chars`, `words` and `lines` are reassigned after each split, so read them inside the callback. `revert()`, or stopping a Motion scope that `splitText` was called in, stops observing, stops the callback's scope and restores the element.
+Options go second: `splitText("h1", { charClass: "char" }, onSplit)`. The returned object is the same every time and its `chars`, `words` and `lines` are reassigned after each split, so read them inside the callback. `revert()`, or stopping a Motion scope that `splitText` was called in, stops observing, stops the callback's scope and restores the element.
 
 ### Options
 
 ```javascript
 splitText("#element", {
-  classNames: {
-    word: "word", // CSS class for word spans (default: 'split-word')
-    char: "char", // CSS class for character spans (default: 'split-char')
-    line: "line", // CSS class for line spans (default: 'split-line')
-  },
-  inline: false, // Use 'inline' instead of 'inline-block' for display style (default: false)
+  charClass: "char", // CSS class for character spans (default: 'split-char')
+  wordClass: "word", // CSS class for word spans (default: 'split-word')
+  lineClass: "line", // CSS class for line spans (default: 'split-line')
 });
 ```
 
@@ -95,17 +92,6 @@ By default, text is split on whitespace. Chinese, Japanese, Thai, Lao, Khmer and
 #### Markup
 
 Text inside links and inline elements (`<a>`, `<em>`, `<strong>`, …) is split in place, so the elements are kept. If an element spans several lines, it is copied into each line, and `id` attributes are removed from the copies. A word split by an element boundary (`<b>Hel</b>lo`) becomes two words.
-
-#### Display Style
-
-By default, chars and words use `display: inline-block` and lines use `display: block`. You can change all of them to `display: inline` with the `inline` option:
-
-```javascript
-// Use inline display style
-splitText("#element", {
-  inline: true,
-});
-```
 
 ## Accessibility
 
@@ -129,9 +115,7 @@ import { gsap } from "gsap";
 
 // Split text and animate characters
 const { chars } = splitText("#animated-text", {
-  classNames: {
-    char: "animated-char",
-  },
+  charClass: "animated-char",
 });
 
 gsap.from(chars, {

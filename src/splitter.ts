@@ -74,8 +74,10 @@ function measureChars(tokens: Token[], { inlineStart }: Flow) {
   return origins;
 }
 
-function wrapWords(tokens: Token[], { classNames = {}, inline }: SplitTextOptions) {
-  const display = inline ? "inline" : "inline-block";
+function wrapWords(
+  tokens: Token[],
+  { charClass = "split-char", wordClass = "split-word" }: SplitTextOptions,
+) {
   const chars: HTMLElement[] = [];
   const words: HTMLElement[] = [];
   const plainWords: HTMLElement[] = [];
@@ -92,12 +94,12 @@ function wrapWords(tokens: Token[], { classNames = {}, inline }: SplitTextOption
     }
 
     parts.forEach(({ word, chars: wordChars }, i) => {
-      const wordSpan = createSpan(classNames.word ?? "split-word", words.length, display);
+      const wordSpan = createSpan(wordClass, words.length, "inline-block");
       words.push(wordSpan);
 
       if (wordChars) {
         for (const char of wordChars) {
-          const charSpan = createSpan(classNames.char ?? "split-char", chars.length, display);
+          const charSpan = createSpan(charClass, chars.length, "inline-block");
           charSpan.textContent = char;
           wordSpan.appendChild(charSpan);
           chars.push(charSpan);
@@ -175,7 +177,7 @@ function wrapLines(
   element: Element,
   words: HTMLElement[],
   flow: Flow,
-  { classNames = {}, inline }: SplitTextOptions,
+  { lineClass = "split-line" }: SplitTextOptions,
 ) {
   const lastWords = findLastWords(words, flow);
   const range = document.createRange();
@@ -189,7 +191,7 @@ function wrapLines(
       range.setEndAfter(endOfLine(last, element));
     }
 
-    const lineSpan = createSpan(classNames.line ?? "split-line", i, inline ? "inline" : "block");
+    const lineSpan = createSpan(lineClass, i, "block");
 
     lineSpan.append(range.extractContents());
 

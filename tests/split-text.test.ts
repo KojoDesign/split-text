@@ -82,11 +82,9 @@ describe("splitText", () => {
       container.textContent = "Hello world";
 
       const result = splitText("#custom-classes-container", {
-        classNames: {
-          word: "custom-word",
-          char: "custom-char",
-          line: "custom-line",
-        },
+        wordClass: "custom-word",
+        charClass: "custom-char",
+        lineClass: "custom-line",
       });
 
       expect(result.words[0]?.className).toBe("custom-word");
@@ -99,11 +97,9 @@ describe("splitText", () => {
       container.textContent = "Hello";
 
       const result = splitText("#empty-classes-container", {
-        classNames: {
-          word: "",
-          char: "",
-          line: "",
-        },
+        wordClass: "",
+        charClass: "",
+        lineClass: "",
       });
 
       expect(result.words[0]?.className).toBe("");
@@ -154,19 +150,6 @@ describe("splitText", () => {
       expect(result.words[0]?.style.display).toBe("inline-block");
       expect(result.chars[0]?.style.display).toBe("inline-block");
       expect(result.lines[0]?.style.display).toBe("block");
-    });
-
-    it("should use inline display style when inline option is true", () => {
-      container.id = "inline-display-container";
-      container.textContent = "Test";
-
-      const result = splitText("#inline-display-container", {
-        inline: true,
-      });
-
-      expect(result.words[0]?.style.display).toBe("inline");
-      expect(result.chars[0]?.style.display).toBe("inline");
-      expect(result.lines[0]?.style.display).toBe("inline");
     });
 
     it("should preserve original text as aria-label", () => {
